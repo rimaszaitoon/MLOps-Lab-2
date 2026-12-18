@@ -68,3 +68,12 @@ jobs:
       - name: Push Docker image
         run: |
           docker push ghcr.io/${{ github.repository_owner }}/mlops-lab-2:${{ github.sha }}
+
+      - name: Notify Lab 5 about new image
+        env:
+          GH_TOKEN: ${{ secrets.LAB5_DISPATCH_TOKEN }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          gh api --method POST repos/rimaszaitoon/MLOps-Lab-5/dispatches \
+            -f event_type=image-published \
+            -f 'client_payload[image_tag]='"$IMAGE_TAG"
